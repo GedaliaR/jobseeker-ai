@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobSeeker AI Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            color: #333;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filters button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .filters button:hover {
+            background: #5568d3;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            color: #555;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-applied {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-not-applied {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-source {
+            background: #e7f3ff;
+            color: #004085;
+        }
+
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .score {
+            font-weight: 600;
+        }
+
+        .score-high {
+            color: #28a745;
+        }
+
+        .score-medium {
+            color: #ffc107;
+        }
+
+        .score-low {
+            color: #dc3545;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 300px;
+        }
+
+        .skill-tag {
+            background: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            color: #495057;
+        }
+
+        .truncate {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+            }
+
+            .filters input,
+            .filters select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 JobSeeker AI Dashboard</h1>
+            <p>View and manage your job applications</p>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <h3>Total Jobs</h3>
+                <div class="value" id="total-jobs">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Applied</h3>
+                <div class="value" id="applied-jobs">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Not Applied</h3>
+                <div class="value" id="not-applied-jobs">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Relevance</h3>
+                <div class="value" id="avg-score">-</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="search" placeholder="🔍 Search by title, company, or location...">
+            <select id="source-filter">
+                <option value="all">All Sources</option>
+            </select>
+            <select id="applied-filter">
+                <option value="all">All Jobs</option>
+                <option value="true">Applied Only</option>
+                <option value="false">Not Applied</option>
+            </select>
+            <button onclick="loadJobs()">🔄 Refresh</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Title</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Source</th>
+                        <th>Score</th>
+                        <th>Posted</th>
+                        <th>Skills</th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody id="jobs-table">
+                    <tr>
+                        <td colspan="9" class="loading">Loading jobs...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allJobs = [];
+        let sources = new Set();
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('total-jobs').textContent = data.stats.total_jobs;
+                    document.getElementById('applied-jobs').textContent = data.stats.applied_jobs;
+                    document.getElementById('not-applied-jobs').textContent = data.stats.not_applied;
+                    document.getElementById('avg-score').textContent = data.stats.avg_relevance_score || 'N/A';
+                    
+                    // Populate source filter
+                    const sourceFilter = document.getElementById('source-filter');
+                    sourceFilter.innerHTML = '<option value="all">All Sources</option>';
+                    Object.keys(data.stats.sources).forEach(source => {
+                        const option = document.createElement('option');
+                        option.value = source;
+                        option.textContent = `${source} (${data.stats.sources[source]})`;
+                        sourceFilter.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadJobs() {
+            const searchTerm = document.getElementById('search').value;
+            const source = document.getElementById('source-filter').value;
+            const applied = document.getElementById('applied-filter').value;
+            
+            const params = new URLSearchParams();
+            if (searchTerm) params.append('search', searchTerm);
+            if (source !== 'all') params.append('source', source);
+            if (applied !== 'all') params.append('applied', applied);
+            
+            try {
+                const response = await fetch(`/api/jobs?${params}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    allJobs = data.jobs;
+                    renderJobs(allJobs);
+                } else {
+                    console.error('Error loading jobs:', data.error);
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+            }
+        }
+
+        function renderJobs(jobs) {
+            const tbody = document.getElementById('jobs-table');
+            
+            if (jobs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="empty">No jobs found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = jobs.map(job => {
+                const appliedBadge = job.applied 
+                    ? '<span class="badge badge-applied">✓ Applied</span>'
+                    : '<span class="badge badge-not-applied">⏳ Pending</span>';
+                
+                const score = job.relevance_score;
+                let scoreClass = 'score-low';
+                let scoreText = 'N/A';
+                if (score !== null) {
+                    scoreText = (score * 100).toFixed(0) + '%';
+                    if (score >= 0.7) scoreClass = 'score-high';
+                    else if (score >= 0.4) scoreClass = 'score-medium';
+                }
+                
+                const skills = job.skills && job.skills.length > 0
+                    ? job.skills.slice(0, 5).map(skill => 
+                        `<span class="skill-tag">${skill}</span>`
+                    ).join('')
+                    : '<span style="color: #999;">-</span>';
+                
+                const datePosted = job.date_posted 
+                    ? new Date(job.date_posted).toLocaleDateString()
+                    : 'Unknown';
+                
+                return `
+                    <tr>
+                        <td>${appliedBadge}</td>
+                        <td><strong>${job.title}</strong></td>
+                        <td>${job.company}</td>
+                        <td>${job.location}</td>
+                        <td><span class="badge badge-source">${job.source}</span></td>
+                        <td><span class="score ${scoreClass}">${scoreText}</span></td>
+                        <td>${datePosted}</td>
+                        <td><div class="skills">${skills}</div></td>
+                        <td><a href="${job.url}" target="_blank" class="link">🔗 View</a></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Add live search
+        document.getElementById('search').addEventListener('input', () => {
+            loadJobs();
+        });
+
+        document.getElementById('source-filter').addEventListener('change', () => {
+            loadJobs();
+        });
+
+        document.getElementById('applied-filter').addEventListener('change', () => {
+            loadJobs();
+        });
+
+        // Initial load
+        loadStats();
+        loadJobs();
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadStats();
+            loadJobs();
+        }, 30000);
+    </script>
+</body>
+</html>

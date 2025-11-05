@@ -1,0 +1,36 @@
+user:
+  name: "Your Full Name"
+  email: "your.email@example.com"
+  base_resume_path: "./data/base_resume.docx"
+
+preferences:
+  location: "Your Preferred Location"
+  keywords: 
+    - "Skill1"
+    - "Skill2"
+    - "Skill3"
+  excluded_keywords: ["keyword1", "keyword2"]
+  experience_years: 0
+  job_types: ["Full-time", "Part-time", "Contract"]
+
+openai:
+  enabled: true
+  model: "gpt-4o-mini"
+  api_key: "your-openai-api-key-here"
+
+storage:
+  type: "sqlite"   # or "postgres"
+  db_path: "./data/jobs.db"
+
+scraping:
+  max_jobs_per_source: 50
+  search_queries:
+    - "Job Title 1"
+    - "Job Title 2"
+  locations:
+    - "Location 1"
+    - "Location 2"
+
+output:
+  resume_format: "pdf"  # "pdf" or "docx"
+  resume_output_dir: "./data/resumes"
