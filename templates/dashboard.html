@@ -209,11 +209,13 @@
         }
 
         .skill-tag {
-            background: #e9ecef;
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 11px;
-            color: #495057;
+            display: inline-block;
+            background: #e8f4f8;
+            color: #0066cc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 2px;
         }
 
         .truncate {
@@ -221,6 +223,46 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-apply {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-apply:hover {
+            background: #218838;
+        }
+
+        .btn-apply:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
         }
 
         @media (max-width: 768px) {
@@ -278,20 +320,21 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Status</th>
                         <th>Title</th>
                         <th>Company</th>
                         <th>Location</th>
                         <th>Source</th>
-                        <th>Score</th>
-                        <th>Posted</th>
+                        <th>Status</th>
+                        <th>Relevance</th>
+                        <th>Date Posted</th>
                         <th>Skills</th>
                         <th>Link</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="jobs-table">
                     <tr>
-                        <td colspan="9" class="loading">Loading jobs...</td>
+                        <td colspan="10" class="loading">Loading jobs...</td>
                     </tr>
                 </tbody>
             </table>
@@ -353,52 +396,133 @@
             }
         }
 
+        function getScoreClass(score) {
+            if (score === null || score === undefined) return 'score-low';
+            if (score >= 0.7) return 'score-high';
+            if (score >= 0.4) return 'score-medium';
+            return 'score-low';
+        }
+
         function renderJobs(jobs) {
             const tbody = document.getElementById('jobs-table');
             
             if (jobs.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" class="empty">No jobs found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="empty">No jobs found</td></tr>';
                 return;
             }
             
             tbody.innerHTML = jobs.map(job => {
-                const appliedBadge = job.applied 
-                    ? '<span class="badge badge-applied">✓ Applied</span>'
-                    : '<span class="badge badge-not-applied">⏳ Pending</span>';
-                
-                const score = job.relevance_score;
-                let scoreClass = 'score-low';
-                let scoreText = 'N/A';
-                if (score !== null) {
-                    scoreText = (score * 100).toFixed(0) + '%';
-                    if (score >= 0.7) scoreClass = 'score-high';
-                    else if (score >= 0.4) scoreClass = 'score-medium';
+                // Format skills - job.skills is an array from the API
+                let skillsHtml = '<span style="color: #999;">-</span>';
+                if (job.skills && Array.isArray(job.skills) && job.skills.length > 0) {
+                    skillsHtml = job.skills.slice(0, 5).map(skill => 
+                        `<span class="skill-tag">${skill}</span>`
+                    ).join('');
                 }
                 
-                const skills = job.skills && job.skills.length > 0
-                    ? job.skills.slice(0, 5).map(skill => 
-                        `<span class="skill-tag">${skill}</span>`
-                    ).join('')
-                    : '<span style="color: #999;">-</span>';
-                
+                // Format date posted
                 const datePosted = job.date_posted 
                     ? new Date(job.date_posted).toLocaleDateString()
-                    : 'Unknown';
+                    : 'N/A';
+                
+                // Format relevance score
+                const scoreText = job.relevance_score !== null 
+                    ? (job.relevance_score * 100).toFixed(0) + '%'
+                    : 'N/A';
                 
                 return `
                     <tr>
-                        <td>${appliedBadge}</td>
                         <td><strong>${job.title}</strong></td>
                         <td>${job.company}</td>
-                        <td>${job.location}</td>
+                        <td>${job.location || 'N/A'}</td>
                         <td><span class="badge badge-source">${job.source}</span></td>
-                        <td><span class="score ${scoreClass}">${scoreText}</span></td>
+                        <td>
+                            <span class="badge ${job.applied ? 'badge-applied' : 'badge-not-applied'}">
+                                ${job.applied ? 'Applied' : 'Not Applied'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="score ${getScoreClass(job.relevance_score)}">
+                                ${scoreText}
+                            </span>
+                        </td>
                         <td>${datePosted}</td>
-                        <td><div class="skills">${skills}</div></td>
-                        <td><a href="${job.url}" target="_blank" class="link">🔗 View</a></td>
+                        <td><div class="skills">${skillsHtml}</div></td>
+                        <td>
+                            <a href="${job.url}" target="_blank" class="link">🔗 View</a>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button 
+                                    class="btn-action btn-apply" 
+                                    onclick="markApplied('${job.job_hash}')"
+                                    ${job.applied ? 'disabled' : ''}
+                                >
+                                    ${job.applied ? '✓ Applied' : 'Mark Applied'}
+                                </button>
+                                <button 
+                                    class="btn-action btn-delete" 
+                                    onclick="deleteJob('${job.job_hash}')"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function applyFilters() {
+            loadJobs();
+        }
+
+        async function markApplied(jobHash) {
+            if (!confirm('Mark this job as applied?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/jobs/${jobHash}/apply`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Reload jobs to update the UI
+                    loadJobs();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to mark job as applied'));
+                }
+            } catch (error) {
+                console.error('Error marking job as applied:', error);
+                alert('Failed to mark job as applied');
+            }
+        }
+
+        async function deleteJob(jobHash) {
+            if (!confirm('Are you sure you want to delete this job? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/jobs/${jobHash}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Reload jobs to update the UI
+                    loadJobs();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to delete job'));
+                }
+            } catch (error) {
+                console.error('Error deleting job:', error);
+                alert('Failed to delete job');
+            }
         }
 
         // Add live search

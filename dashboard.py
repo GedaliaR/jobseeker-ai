@@ -145,6 +145,40 @@ def get_job(job_hash):
         }), 500
 
 
+@app.route('/api/jobs/<job_hash>/apply', methods=['POST'])
+def mark_applied(job_hash):
+    """Mark a job as applied"""
+    try:
+        with db.get_session() as session:
+            job = session.query(Job).filter(Job.job_hash == job_hash).first()
+            if not job:
+                return jsonify({'success': False, 'error': 'Job not found'}), 404
+            
+            job.applied = True
+            session.commit()
+            return jsonify({'success': True, 'message': 'Job marked as applied'})
+    except Exception as e:
+        logger.error(f"Error marking job as applied: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/jobs/<job_hash>', methods=['DELETE'])
+def delete_job(job_hash):
+    """Delete a job"""
+    try:
+        with db.get_session() as session:
+            job = session.query(Job).filter(Job.job_hash == job_hash).first()
+            if not job:
+                return jsonify({'success': False, 'error': 'Job not found'}), 404
+            
+            session.delete(job)
+            session.commit()
+            return jsonify({'success': True, 'message': 'Job deleted'})
+    except Exception as e:
+        logger.error(f"Error deleting job: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 def main():
     """Run the dashboard server."""
     print("\n" + "="*60)
