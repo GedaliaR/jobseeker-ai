@@ -142,7 +142,7 @@ class ResumeGenerator:
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are an expert resume writer who tailors resumes to specific job descriptions. You maintain truthfulness while emphasizing the most relevant skills and experiences."
+                        "content": "You are an expert resume writer who tailors resumes to specific job descriptions. You MUST maintain complete truthfulness and NEVER fabricate technical skills, programming languages, frameworks, tools, or specific experience. You may only rephrase and emphasize existing qualifications to highlight relevance. Think of yourself as an honest editor, not an embellisher."
                     },
                     {
                         "role": "user",
@@ -150,7 +150,7 @@ class ResumeGenerator:
                     }
                 ],
                 max_tokens=self.max_tokens,
-                temperature=0.7
+                temperature=0.5  # Lower temperature for more conservative, truthful output
             )
             
             # Track cost
@@ -196,9 +196,25 @@ class ResumeGenerator:
 
 1. Analyze the job description and identify key requirements
 2. Rewrite the resume sections to highlight the most relevant skills and experiences
-3. Maintain all truthful information - DO NOT fabricate experience or skills
-4. Use keywords from the job description where appropriate
-5. Keep the same overall structure and formatting style
+3. **CRITICAL RULE**: NEVER invent, add, or claim technical skills, programming languages, frameworks, tools, or specific project experience that are NOT in the original resume
+4. You MAY rephrase and emphasize existing experience to align with job requirements
+5. You MAY adjust soft skill descriptors (e.g., "team player", "detail-oriented") to match job language
+6. Use keywords from the job description ONLY when they genuinely match existing skills
+7. Keep the same overall structure and formatting style
+
+**WHAT YOU MUST NOT DO:**
+- ❌ Add programming languages not in the original resume (e.g., if resume has Java, don't add Python)
+- ❌ Claim experience with frameworks/tools not mentioned in original (e.g., don't add React if not there)
+- ❌ Invent specific projects or technical accomplishments
+- ❌ Exaggerate years of experience with specific technologies
+- ❌ Add certifications or education not actually earned
+
+**WHAT YOU CAN DO:**
+- ✓ Rephrase existing bullet points to emphasize relevance to this job
+- ✓ Reorder skills to prioritize the most relevant ones for this position
+- ✓ Adjust professional summary to highlight applicable experience
+- ✓ Use job-specific terminology for soft skills and work style descriptions
+- ✓ Emphasize relevant projects from the original resume
 
 **Job Details:**
 - Title: {job.title}
@@ -215,22 +231,22 @@ class ResumeGenerator:
 You MUST format your response EXACTLY as follows, with each section clearly labeled:
 
 HEADER:
-[Contact information and name - keep from original]
+[Contact information and name - keep EXACTLY from original]
 
 SUMMARY:
-[Write 2-3 sentences tailored professional summary highlighting relevant experience for this role]
+[Write 2-3 sentences tailored professional summary highlighting EXISTING relevant experience for this role - DO NOT invent experience]
 
 SKILLS:
-[List technical and soft skills most relevant to this position, organized by category]
+[List ONLY skills from the original resume, organized by category and ordered by relevance to this position - DO NOT add new technical skills]
 
 EXPERIENCE:
-[Work experience section with bullet points emphasizing achievements relevant to this job]
+[Work experience section with bullet points REPHRASED to emphasize achievements relevant to this job - DO NOT invent new roles or projects]
 
 EDUCATION:
-[Education section - keep from original]
+[Education section - keep EXACTLY from original]
 
 PROJECTS:
-[Relevant projects if applicable]
+[Relevant projects if applicable - ONLY include projects from original resume]
 
 CRITICAL: Start each section with its label (HEADER:, SUMMARY:, etc.) on its own line. Do NOT use markdown formatting, bullet points, or other formatting symbols in the section labels. Just use the exact labels shown above."""
         

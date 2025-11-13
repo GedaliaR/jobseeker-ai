@@ -29,7 +29,7 @@ from src.resume_builder.resume_generator import ResumeGenerator
 from src.db.database import Database
 from src.db.models import Job
 from src.utils.config import load_config
-from src.utils.logger import get_logger
+from src.utils.logger import setup_logger, get_logger
 
 logger = get_logger(__name__)
 
@@ -322,12 +322,11 @@ class JobSeekerAI:
             update_db=True
         )
         
-        # Step 3: Generate resumes
-        resume_paths = self.generate_resumes(
-            jobs=filtered_jobs,
-            max_resumes=max_resumes,
-            update_db=True
-        )
+        # Step 3: Generate resumes - DISABLED to save tokens and time
+        # Resume generation can now be triggered manually from the dashboard
+        logger.info("\n⏭️  Skipping automatic resume generation (use dashboard to build resumes)")
+        logger.info("   This saves both API tokens and processing time")
+        resume_paths = {}
         
         # Calculate duration
         duration = (datetime.now() - start_time).total_seconds()
@@ -336,9 +335,9 @@ class JobSeekerAI:
         summary = {
             "jobs_scraped": len(scraped_jobs),
             "jobs_filtered": len(filtered_jobs),
-            "resumes_generated": len(resume_paths),
+            "resumes_generated": 0,  # No longer auto-generated
             "duration_seconds": duration,
-            "resume_paths": list(resume_paths.values())
+            "resume_paths": []
         }
         
         logger.info(f"\n{'='*60}")
@@ -436,11 +435,15 @@ Examples:
   python main.py scrape --source remoteok --limit 50
   python main.py filter --threshold 0.6
   python main.py generate-resumes --min-score 0.6 --max 5
-  python main.py full-run --source remoteok --threshold 0.6
+  python main.py full-run --source remoteok --threshold 0.6 --verbose
   python main.py stats
   python main.py list-jobs --filter relevant --limit 10
         """
     )
+    
+    # Global arguments
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose (DEBUG) logging")
+    parser.add_argument("--log-file", action="store_true", help="Also log to file in ./logs/")
     
     subparsers = parser.add_subparsers(dest="command", help="Command to execute")
     
@@ -449,18 +452,24 @@ Examples:
     scrape_parser.add_argument("--source", default="remoteok", help="Job board to scrape")
     scrape_parser.add_argument("--limit", type=int, help="Max jobs to scrape")
     scrape_parser.add_argument("--no-save", action="store_true", help="Don't save to database")
+    scrape_parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose logging")
+    scrape_parser.add_argument("--log-file", action="store_true", help="Log to file")
     
     # Filter command
     filter_parser = subparsers.add_parser("filter", help="Filter jobs in database")
     filter_parser.add_argument("--threshold", type=float, default=0.6, help="AI relevance threshold")
     filter_parser.add_argument("--no-keyword", action="store_true", help="Skip keyword filter")
     filter_parser.add_argument("--no-ai", action="store_true", help="Skip AI filter")
+    filter_parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose logging")
+    filter_parser.add_argument("--log-file", action="store_true", help="Log to file")
     
     # Generate resumes command
     gen_parser = subparsers.add_parser("generate-resumes", help="Generate tailored resumes")
     gen_parser.add_argument("--min-score", type=float, default=0.6, help="Minimum relevance score")
     gen_parser.add_argument("--max", type=int, help="Maximum resumes to generate")
     gen_parser.add_argument("--output-dir", default="data/resumes", help="Output directory")
+    gen_parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose logging")
+    gen_parser.add_argument("--log-file", action="store_true", help="Log to file")
     
     # Full run command
     full_parser = subparsers.add_parser("full-run", help="Run full pipeline")
@@ -468,6 +477,8 @@ Examples:
     full_parser.add_argument("--limit", type=int, help="Max jobs to scrape")
     full_parser.add_argument("--threshold", type=float, default=0.6, help="AI relevance threshold")
     full_parser.add_argument("--max-resumes", type=int, help="Max resumes to generate")
+    full_parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose (DEBUG) logging")
+    full_parser.add_argument("--log-file", action="store_true", help="Also log to file in ./logs/")
     
     # Stats command
     subparsers.add_parser("stats", help="Show database statistics")
@@ -480,6 +491,11 @@ Examples:
     list_parser.add_argument("--limit", type=int, default=20, help="Max jobs to show")
     
     args = parser.parse_args()
+    
+    # Setup logging based on arguments (with defaults for commands that don't have verbose)
+    log_level = "DEBUG" if getattr(args, 'verbose', False) else "INFO"
+    log_to_file = getattr(args, 'log_file', False)
+    setup_logger(name="jobseeker-ai", level=log_level, log_to_file=log_to_file)
     
     if not args.command:
         parser.print_help()

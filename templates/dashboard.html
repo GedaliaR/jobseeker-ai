@@ -227,18 +227,22 @@
 
         .action-buttons {
             display: flex;
-            gap: 8px;
-            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+            align-items: stretch;
+            min-width: 140px;
         }
 
         .btn-action {
-            padding: 6px 12px;
+            padding: 8px 12px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
             font-size: 12px;
             font-weight: 500;
             transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
         }
 
         .btn-apply {
@@ -265,6 +269,286 @@
             background: #c82333;
         }
 
+        .btn-build {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-build:hover {
+            background: #0056b3;
+        }
+
+        .btn-build:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-preview {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-preview:hover {
+            background: #138496;
+        }
+
+        .btn-preview:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007bff;
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 4px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Scraper button in header */
+        .btn-scraper {
+            margin-top: 15px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-scraper:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-modal-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-modal-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-modal-secondary:hover {
+            background: #dee2e6;
+        }
+
+        /* Progress modal */
+        .progress-modal {
+            text-align: center;
+        }
+
+        .progress-modal h2 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .progress-message {
+            color: #555;
+            font-size: 14px;
+            margin-top: 15px;
+            min-height: 40px;
+        }
+
+        .progress-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .progress-results {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .progress-results h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 600;
+        }
+
         @media (max-width: 768px) {
             .filters {
                 flex-direction: column;
@@ -282,6 +566,7 @@
         <div class="header">
             <h1>🎯 JobSeeker AI Dashboard</h1>
             <p>View and manage your job applications</p>
+            <button class="btn-scraper" onclick="openScraperModal()">🔍 Scrape for Jobs</button>
         </div>
 
         <div class="stats" id="stats">
@@ -338,6 +623,72 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Scraper Settings Modal -->
+    <div id="scraperModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔍 Scrape for Jobs</h2>
+                <span class="close" onclick="closeScraperModal()">&times;</span>
+            </div>
+            <form id="scraperForm">
+                <div class="form-group">
+                    <label for="source">Job Board Source</label>
+                    <select id="source" required>
+                        <option value="remoteok">RemoteOK</option>
+                        <option value="indeed">Indeed</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="wellfound">Wellfound</option>
+                    </select>
+                    <small>Choose which job board to scrape from</small>
+                </div>
+                <div class="form-group">
+                    <label for="limit">Maximum Jobs</label>
+                    <input type="number" id="limit" min="1" max="500" value="50" required>
+                    <small>Maximum number of jobs to scrape (1-500)</small>
+                </div>
+                <div class="form-group">
+                    <label for="threshold">AI Relevance Threshold</label>
+                    <input type="number" id="threshold" min="0" max="1" step="0.05" value="0.6" required>
+                    <small>Minimum relevance score (0.0 - 1.0). Higher = more selective</small>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-modal btn-modal-secondary" onclick="closeScraperModal()">Cancel</button>
+                    <button type="submit" class="btn-modal btn-modal-primary">Start Scraping</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Progress Modal -->
+    <div id="progressModal" class="modal">
+        <div class="modal-content progress-modal">
+            <h2>⚙️ Running Pipeline</h2>
+            <div class="progress-spinner"></div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%">0%</div>
+            </div>
+            <div class="progress-message" id="progressMessage">Initializing...</div>
+            <div id="progressResults" class="progress-results" style="display: none;">
+                <h3>✅ Pipeline Completed!</h3>
+                <div class="result-item">
+                    <span class="result-label">Jobs Scraped:</span>
+                    <span class="result-value" id="resultScraped">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Jobs Filtered:</span>
+                    <span class="result-value" id="resultFiltered">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Threshold Used:</span>
+                    <span class="result-value" id="resultThreshold">-</span>
+                </div>
+                <button class="btn-modal btn-modal-primary" onclick="closeProgressModal()" style="width: 100%; margin-top: 20px;">
+                    Close & Refresh
+                </button>
+            </div>
         </div>
     </div>
 
@@ -454,6 +805,21 @@
                         <td>
                             <div class="action-buttons">
                                 <button 
+                                    class="btn-action btn-build" 
+                                    onclick="buildResume('${job.job_hash}')"
+                                    id="build-btn-${job.job_hash}"
+                                >
+                                    📄 Build Resume
+                                </button>
+                                <button 
+                                    class="btn-action btn-preview" 
+                                    onclick="previewResume('${job.job_hash}')"
+                                    id="preview-btn-${job.job_hash}"
+                                    ${job.resume_path ? '' : 'disabled'}
+                                >
+                                    👁️ Preview
+                                </button>
+                                <button 
                                     class="btn-action btn-apply" 
                                     onclick="markApplied('${job.job_hash}')"
                                     ${job.applied ? 'disabled' : ''}
@@ -525,6 +891,53 @@
             }
         }
 
+        async function buildResume(jobHash) {
+            const buildBtn = document.getElementById(`build-btn-${jobHash}`);
+            const previewBtn = document.getElementById(`preview-btn-${jobHash}`);
+            
+            if (!confirm('Build a tailored resume for this job? This will use OpenAI API tokens.')) {
+                return;
+            }
+
+            // Disable button and show loading state
+            buildBtn.disabled = true;
+            buildBtn.innerHTML = '<span class="spinner"></span> Building...';
+
+            try {
+                const response = await fetch(`/api/jobs/${jobHash}/build-resume`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`Resume generated successfully!\n\nSaved to: ${data.resume_path}\nCost: $${data.cost.toFixed(4)}`);
+                    
+                    // Enable preview button now that resume exists
+                    previewBtn.disabled = false;
+                    buildBtn.innerHTML = '📄 Rebuild Resume';
+                    
+                    // Reload jobs to update the UI
+                    loadJobs();
+                    loadStats();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to build resume'));
+                    buildBtn.disabled = false;
+                    buildBtn.innerHTML = '📄 Build Resume';
+                }
+            } catch (error) {
+                console.error('Error building resume:', error);
+                alert('Failed to build resume: ' + error.message);
+                buildBtn.disabled = false;
+                buildBtn.innerHTML = '📄 Build Resume';
+            }
+        }
+
+        async function previewResume(jobHash) {
+            // Open resume in a new tab
+            window.open(`/api/jobs/${jobHash}/resume`, '_blank');
+        }
+
         // Add live search
         document.getElementById('search').addEventListener('input', () => {
             loadJobs();
@@ -547,6 +960,118 @@
             loadStats();
             loadJobs();
         }, 30000);
+
+        // Scraper modal functions
+        function openScraperModal() {
+            document.getElementById('scraperModal').style.display = 'block';
+        }
+
+        function closeScraperModal() {
+            document.getElementById('scraperModal').style.display = 'none';
+        }
+
+        function closeProgressModal() {
+            document.getElementById('progressModal').style.display = 'none';
+            // Refresh the dashboard
+            loadStats();
+            loadJobs();
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const scraperModal = document.getElementById('scraperModal');
+            const progressModal = document.getElementById('progressModal');
+            
+            if (event.target === scraperModal) {
+                closeScraperModal();
+            }
+            // Don't allow closing progress modal by clicking outside
+        }
+
+        // Handle scraper form submission
+        document.getElementById('scraperForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const source = document.getElementById('source').value;
+            const limit = parseInt(document.getElementById('limit').value);
+            const threshold = parseFloat(document.getElementById('threshold').value);
+            
+            // Close settings modal and open progress modal
+            closeScraperModal();
+            document.getElementById('progressModal').style.display = 'block';
+            document.getElementById('progressResults').style.display = 'none';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0%';
+            document.getElementById('progressMessage').textContent = 'Starting pipeline...';
+            
+            try {
+                // Start the pipeline
+                const response = await fetch('/api/scraper/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ source, limit, threshold })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Poll for progress
+                    pollProgress(data.task_id);
+                } else {
+                    alert('Error starting pipeline: ' + (data.error || 'Unknown error'));
+                    closeProgressModal();
+                }
+            } catch (error) {
+                console.error('Error starting pipeline:', error);
+                alert('Failed to start pipeline: ' + error.message);
+                closeProgressModal();
+            }
+        });
+
+        async function pollProgress(taskId) {
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/scraper/status/${taskId}`);
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const task = data.task;
+                        
+                        // Update progress bar
+                        document.getElementById('progressBar').style.width = task.progress + '%';
+                        document.getElementById('progressBar').textContent = task.progress + '%';
+                        document.getElementById('progressMessage').textContent = task.message;
+                        
+                        // Check if completed or error
+                        if (task.status === 'completed') {
+                            clearInterval(pollInterval);
+                            
+                            // Hide spinner
+                            document.querySelector('.progress-spinner').style.display = 'none';
+                            
+                            // Show results
+                            if (task.results) {
+                                document.getElementById('resultScraped').textContent = task.results.jobs_scraped;
+                                document.getElementById('resultFiltered').textContent = task.results.jobs_filtered;
+                                document.getElementById('resultThreshold').textContent = task.results.threshold;
+                                document.getElementById('progressResults').style.display = 'block';
+                            }
+                        } else if (task.status === 'error') {
+                            clearInterval(pollInterval);
+                            alert('Pipeline failed: ' + (task.error || 'Unknown error'));
+                            closeProgressModal();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error polling progress:', error);
+                    clearInterval(pollInterval);
+                    alert('Lost connection to pipeline');
+                    closeProgressModal();
+                }
+            }, 1000); // Poll every second
+        }
     </script>
 </body>
 </html>

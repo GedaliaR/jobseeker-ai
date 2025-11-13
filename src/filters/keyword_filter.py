@@ -79,6 +79,7 @@ class KeywordFilter:
     def _count_keyword_matches(self, job: Dict[str, Any]) -> tuple[int, List[str]]:
         """
         Count how many required keywords appear in the job.
+        Now requires keywords to match in BOTH title/skills AND description to be stricter.
         
         Args:
             job: Job dictionary or Job object
@@ -107,20 +108,27 @@ class KeywordFilter:
             else:
                 skills = skills_str or []
         
-        # Combine title, description, and skills into searchable text
+        # Prepare text for searching
         if isinstance(skills, list):
             skills_text = ' '.join(skills)
         else:
             skills_text = str(skills)
         
-        text_parts = [title, description, skills_text]
-        search_text = ' '.join(text_parts).lower()
+        # Create separate searchable texts for stricter matching
+        title_skills_text = f"{title} {skills_text}".lower()
+        description_text = description.lower() if description else ""
         
         matched_keywords = []
         for keyword in self.required_keywords:
             # Use word boundaries to avoid partial matches
             pattern = r'\b' + re.escape(keyword) + r'\b'
-            if re.search(pattern, search_text, re.IGNORECASE):
+            
+            # Keyword must appear in BOTH title/skills AND description to count
+            in_title_or_skills = re.search(pattern, title_skills_text, re.IGNORECASE)
+            in_description = re.search(pattern, description_text, re.IGNORECASE)
+            
+            # Only count if found in both areas (stricter filtering)
+            if in_title_or_skills and in_description:
                 matched_keywords.append(keyword)
         
         return len(matched_keywords), matched_keywords

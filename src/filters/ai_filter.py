@@ -61,8 +61,8 @@ class AIFilter:
         else:
             self.resume_text = self._load_resume(config)
         
-        # Filter settings
-        self.min_relevance_score = 0.6  # Minimum score to pass filter
+        # Filter settings - stricter threshold for better quality
+        self.min_relevance_score = 0.75  # Minimum score to pass filter (increased from 0.6)
         self.max_tokens = 500  # Max tokens for AI response
         
         logger.info(f"AIFilter initialized with model: {self.model}")
@@ -215,7 +215,7 @@ Job Types: {', '.join(preferences.get('job_types', []))}
             skills = job.get('skills', [])
         
         prompt = f"""
-I need you to analyze how well this job matches my background and skills.
+I need you to analyze how well this job matches my background and skills with a FOCUS ON TECHNICAL ALIGNMENT.
 
 MY RESUME:
 {self.resume_text}
@@ -224,19 +224,23 @@ JOB POSTING:
 Title: {title}
 Company: {company}
 Location: {location}
-Description: {description[:1000]}  # Limit description length
-Skills Required: {', '.join(skills[:10]) if skills else 'Not specified'}
+Description: {description[:1500]}  # Limit description length
+Skills Required: {', '.join(skills[:15]) if skills else 'Not specified'}
 
 ANALYSIS REQUEST:
-Please provide a relevance score from 0.0 to 1.0 indicating how well this job matches my background.
+Provide a relevance score from 0.0 to 1.0 indicating how well this job matches my background.
 
-Consider:
-1. Skills match (do my skills align with requirements?)
-2. Experience level (is this appropriate for my experience?)
-3. Role fit (does this role match my career goals?)
-4. Location compatibility
+CRITICAL SCORING CRITERIA (in priority order):
+1. **Technical Skills Match (60% weight)**: Do I have the ACTUAL technical skills, programming languages, frameworks, and tools they require? Be STRICT - if they need Python and I don't have it, that's a major penalty.
+2. **Experience Level Match (25% weight)**: Does my years of experience and seniority level match what they're looking for? Don't recommend senior roles for junior experience or vice versa.
+3. **Domain/Industry Experience (10% weight)**: Do I have relevant domain knowledge or similar project experience?
+4. **Role Type Alignment (5% weight)**: Does the role type (backend, frontend, full-stack, etc.) match my background?
 
-Respond with ONLY a number between 0.0 and 1.0, followed by a brief one-sentence explanation.
+IGNORE soft skills and cultural fit - focus ONLY on hard technical requirements and actual experience.
+
+Be CONSERVATIVE in scoring - only give 0.8+ if there's a very strong technical match. Give 0.6 or below if there are significant technical skill gaps.
+
+Respond with ONLY a number between 0.0 and 1.0, followed by a brief one-sentence explanation focusing on technical fit.
 Format: "SCORE: 0.85 - Brief explanation here"
 """
         return prompt.strip()
